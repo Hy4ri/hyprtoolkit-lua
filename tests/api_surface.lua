@@ -154,6 +154,32 @@ assert(not pcall(function()
     ht.TextBuilder.begin():rounding(2)
 end))
 
+local spring = ht.spring_animation({value_epsilon = 0.25, velocity_epsilon = 0.5})
+assert(spring.value_epsilon == 0.25 and spring.velocity_epsilon == 0.5)
+
+local function assertSnakeCase(names, owner)
+    for name in pairs(names) do
+        assert(name:match("^[a-z][a-z0-9_]*$"), owner .. "." .. name .. " is not snake_case")
+    end
+end
+
+for name, value in pairs(ht) do
+    if type(value) == "table" then
+        assertSnakeCase(value, name)
+    elseif type(value) == "function" then
+        assertSnakeCase({[name] = value}, "hyprtoolkit")
+    end
+end
+
+local checkedMetatables = 0
+for name, value in pairs(debug.getregistry()) do
+    if type(name) == "string" and name:match("^hyprtoolkit%.") and value.__methods then
+        assertSnakeCase(value.__methods, name)
+        checkedMetatables = checkedMetatables + 1
+    end
+end
+assert(checkedMetatables > 0)
+
 local colorMetatable = debug.getmetatable(color)
 colorMetatable.__gc(size)
 assert(type(size:calculate(ht.vec2(100, 100))) == "table")
