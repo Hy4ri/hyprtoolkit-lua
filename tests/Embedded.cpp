@@ -213,13 +213,13 @@ static SP<CLuaState> makeTree(const SP<IEmbeddedBackend>& backend, const SP<IEmb
         clicks = 0
         content = ht.RectangleBuilder.begin()
             :color(function() return ht.color(tint) end)
-            :size(ht.dynamicSize(ht.HT_SIZE_PERCENT, ht.HT_SIZE_PERCENT, 1, 1))
+            :size(ht.dynamic_size(ht.HT_SIZE_PERCENT, ht.HT_SIZE_PERCENT, 1, 1))
             :commence()
-        content:setReceivesMouse(true)
-        content:setMouseButton(function(_, pressed)
+        content:set_receives_mouse(true)
+        content:set_mouse_button(function(_, pressed)
             if pressed then clicks = clicks + 1 end
         end)
-        root:addChild(content)
+        root:add_child(content)
     )");
     lua_getglobal(lua->state(), "content");
     check(getElement(lua->state(), -1).has_value(), "extract Lua-created subtree");
@@ -289,8 +289,8 @@ static void embeddedTrees() {
     errors.clear();
     run(*first, R"(
         local ht = require("hyprtoolkit")
-        content:rebuild():color(ht.color(0xFF0000FF)):borderThickness(2)
-            :borderGradient(function() return false end):commence()
+        content:rebuild():color(ht.color(0xFF0000FF)):border_thickness(2)
+            :border_gradient(function() return false end):commence()
     )");
     firstFramebuffer.render(firstSurface);
     check(std::ranges::any_of(errors, [](const auto& error) { return error.contains("gradient callback"); }), "gradient conversion errors reach the host");

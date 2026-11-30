@@ -441,7 +441,7 @@ static void backendModifiers() {
     pushObject(lua.state(), SBackend{.backend = backend, .context = ctx}, MT_BACKEND);
     lua_setglobal(lua.state(), "backend");
 
-    run(lua.state(), "assert(backend:currentModifiers() == hyprtoolkit.HT_MODIFIER_CTRL_SHIFT)");
+    run(lua.state(), "assert(backend:current_modifiers() == hyprtoolkit.HT_MODIFIER_CTRL_SHIFT)");
 }
 
 static void elementExchange() {

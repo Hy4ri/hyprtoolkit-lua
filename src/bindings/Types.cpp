@@ -164,9 +164,9 @@ SAnimation Hyprtoolkit::Lua::animation(lua_State* state, int index) {
     if (type == "none")
         return SNoAnimation{};
     if (type == "bezier") {
-        const double duration = tableNumber(state, index, "durationMs");
+        const double duration = tableNumber(state, index, "duration_ms");
         if (!std::isfinite(duration) || duration < 0.0 || std::floor(duration) != duration || duration > sc<double>(std::numeric_limits<int64_t>::max()))
-            fail("animation field 'durationMs' must be a non-negative integer");
+            fail("animation field 'duration_ms' must be a non-negative integer");
 
         lua_pushliteral(state, "control1");
         lua_rawget(state, index);
@@ -187,8 +187,8 @@ SAnimation Hyprtoolkit::Lua::animation(lua_State* state, int index) {
             .stiffness       = tableFloat(tableNumber(state, index, "stiffness", 1), "stiffness"),
             .damping         = tableFloat(tableNumber(state, index, "damping", 2), "damping"),
             .mass            = tableFloat(tableNumber(state, index, "mass", 3), "mass"),
-            .valueEpsilon    = tableFloat(tableNumber(state, index, "valueEpsilon", 4), "valueEpsilon"),
-            .velocityEpsilon = tableFloat(tableNumber(state, index, "velocityEpsilon", 5), "velocityEpsilon"),
+            .valueEpsilon    = tableFloat(tableNumber(state, index, "value_epsilon", 4), "value_epsilon"),
+            .velocityEpsilon = tableFloat(tableNumber(state, index, "velocity_epsilon", 5), "velocity_epsilon"),
         };
 
     fail("animation field 'type' must be 'none', 'bezier', or 'spring'");
@@ -228,14 +228,14 @@ std::vector<Hyprutils::Math::Vector2D> Hyprtoolkit::Lua::vectorArray(lua_State* 
 
 void Hyprtoolkit::Lua::pushKeyboardEvent(lua_State* state, const Input::SKeyboardKeyEvent& event) {
     lua_createtable(state, 0, 5);
-    pushIntegerField(state, "xkbKeysym", event.xkbKeysym);
+    pushIntegerField(state, "xkb_keysym", event.xkbKeysym);
     lua_pushboolean(state, event.down);
     lua_setfield(state, -2, "down");
     lua_pushboolean(state, event.repeat);
     lua_setfield(state, -2, "repeat");
     lua_pushlstring(state, event.utf8.data(), event.utf8.size());
     lua_setfield(state, -2, "utf8");
-    pushIntegerField(state, "modMask", event.modMask);
+    pushIntegerField(state, "modmask", event.modMask);
 }
 
 void Hyprtoolkit::Lua::pushTouchEvent(lua_State* state, const Input::STouchEvent& event) {
@@ -243,7 +243,7 @@ void Hyprtoolkit::Lua::pushTouchEvent(lua_State* state, const Input::STouchEvent
     pushIntegerField(state, "id", event.id);
     pushVector(state, event.local);
     lua_setfield(state, -2, "local");
-    pushIntegerField(state, "timeMs", event.timeMs);
+    pushIntegerField(state, "time_ms", event.timeMs);
 }
 
 template <typename Enum>
@@ -446,7 +446,7 @@ static void pushNoAnimation(lua_State* state) {
 static void pushBezierAnimation(lua_State* state, const SBezierAnimation& animation) {
     lua_createtable(state, 0, 4);
     pushStringField(state, "type", "bezier");
-    pushIntegerField(state, "durationMs", animation.duration.count());
+    pushIntegerField(state, "duration_ms", animation.duration.count());
     pushVector(state, animation.control1);
     lua_setfield(state, -2, "control1");
     pushVector(state, animation.control2);
@@ -460,7 +460,7 @@ static void pushSpringAnimation(lua_State* state, const SSpringAnimation& animat
         animation.stiffness, animation.damping, animation.mass, animation.valueEpsilon, animation.velocityEpsilon,
     };
     const char* fields[] = {
-        "stiffness", "damping", "mass", "valueEpsilon", "velocityEpsilon",
+        "stiffness", "damping", "mass", "value_epsilon", "velocity_epsilon",
     };
     for (int i = 0; i < 5; ++i)
         pushNumberField(state, fields[i], values[i]);
@@ -475,11 +475,11 @@ static int createNoAnimation(lua_State* state) {
 static int createBezierAnimation(lua_State* state) {
     const int count = lua_gettop(state);
     if (count != 1 && count != 3)
-        fail("bezierAnimation expects (durationMs[, control1, control2])");
+        fail("bezier_animation expects (duration_ms[, control1, control2])");
 
     const lua_Integer duration = integer(state, 1);
     if (duration < 0)
-        fail("durationMs must be non-negative");
+        fail("duration_ms must be non-negative");
     const SBezierAnimation value{
         .duration = std::chrono::milliseconds{duration},
         .control1 = count == 3 ? vector(state, 2) : Hyprutils::Math::Vector2D{0.23, 1.0},
@@ -496,8 +496,8 @@ static int createSpringAnimation(lua_State* state) {
         value.stiffness       = tableFloat(optionalTableNumber(state, 1, "stiffness", value.stiffness, 1), "stiffness");
         value.damping         = tableFloat(optionalTableNumber(state, 1, "damping", value.damping, 2), "damping");
         value.mass            = tableFloat(optionalTableNumber(state, 1, "mass", value.mass, 3), "mass");
-        value.valueEpsilon    = tableFloat(optionalTableNumber(state, 1, "valueEpsilon", value.valueEpsilon, 4), "valueEpsilon");
-        value.velocityEpsilon = tableFloat(optionalTableNumber(state, 1, "velocityEpsilon", value.velocityEpsilon, 5), "velocityEpsilon");
+        value.valueEpsilon    = tableFloat(optionalTableNumber(state, 1, "value_epsilon", value.valueEpsilon, 4), "value_epsilon");
+        value.velocityEpsilon = tableFloat(optionalTableNumber(state, 1, "velocity_epsilon", value.velocityEpsilon, 5), "velocity_epsilon");
     } else if (count == 5) {
         value = {
             .stiffness       = floatNumber(state, 1),
@@ -507,7 +507,7 @@ static int createSpringAnimation(lua_State* state) {
             .velocityEpsilon = floatNumber(state, 5),
         };
     } else if (count != 0)
-        fail("springAnimation expects (), (table), or five numeric arguments");
+        fail("spring_animation expects (), (table), or five numeric arguments");
 
     pushSpringAnimation(state, value);
     return 1;
@@ -537,15 +537,15 @@ static constexpr luaL_Reg DYNAMIC_SIZE_METHODS[] = {
 };
 
 static constexpr luaL_Reg FONT_SIZE_METHODS[] = {
-    {"ptSize", protect<fontSizePoints>},
+    {"pt_size", protect<fontSizePoints>},
     {nullptr, nullptr},
 };
 
 static constexpr luaL_Reg COLOR_METHODS[] = {
-    {"__index", protect<colorIndex>}, {"__newindex", protect<colorNewIndex>}, {"__eq", protect<colorEqual>},    {"getAsHex", protect<colorGetAsHex>},
-    {"stripA", protect<colorStripA>}, {"brighten", protect<colorBrighten>},   {"darken", protect<colorDarken>}, {"mix", protect<colorMix>},
-    {"asRGB", protect<colorAsRGB>},   {"asOkLab", protect<colorAsOkLab>},     {"asHSL", protect<colorAsHSL>},   {"getR", protect<colorGetR>},
-    {"getG", protect<colorGetG>},     {"getB", protect<colorGetB>},           {"getA", protect<colorGetA>},     {nullptr, nullptr},
+    {"__index", protect<colorIndex>},  {"__newindex", protect<colorNewIndex>}, {"__eq", protect<colorEqual>},    {"get_as_hex", protect<colorGetAsHex>},
+    {"strip_a", protect<colorStripA>}, {"brighten", protect<colorBrighten>},   {"darken", protect<colorDarken>}, {"mix", protect<colorMix>},
+    {"as_rgb", protect<colorAsRGB>},   {"as_oklab", protect<colorAsOkLab>},    {"as_hsl", protect<colorAsHSL>},  {"get_r", protect<colorGetR>},
+    {"get_g", protect<colorGetG>},     {"get_b", protect<colorGetB>},          {"get_a", protect<colorGetA>},    {nullptr, nullptr},
 };
 
 static constexpr luaL_Reg DYNAMIC_SIZE_CLASS[] = {
@@ -567,9 +567,9 @@ static constexpr luaL_Reg ANIMATION_CLASS[] = {
     {"none", protect<createNoAnimation>},
     {"bezier", protect<createBezierAnimation>},
     {"spring", protect<createSpringAnimation>},
-    {"noAnimation", protect<createNoAnimation>},
-    {"bezierAnimation", protect<createBezierAnimation>},
-    {"springAnimation", protect<createSpringAnimation>},
+    {"no_animation", protect<createNoAnimation>},
+    {"bezier_animation", protect<createBezierAnimation>},
+    {"spring_animation", protect<createSpringAnimation>},
     {nullptr, nullptr},
 };
 
@@ -671,27 +671,27 @@ void Hyprtoolkit::Lua::registerTypes(lua_State* state, int module) {
     lua_getfield(state, module, "Animation");
     pushSpringAnimation(state, AnimationPresets::Slow);
     makeAnimationImmutable(state);
-    lua_setfield(state, -2, "Slow");
+    lua_setfield(state, -2, "slow");
     pushSpringAnimation(state, AnimationPresets::Medium);
     makeAnimationImmutable(state);
-    lua_setfield(state, -2, "Medium");
+    lua_setfield(state, -2, "medium");
     pushSpringAnimation(state, AnimationPresets::Fast);
     makeAnimationImmutable(state);
-    lua_setfield(state, -2, "Fast");
+    lua_setfield(state, -2, "fast");
     pushSpringAnimation(state, AnimationPresets::Snappy);
     makeAnimationImmutable(state);
-    lua_setfield(state, -2, "Snappy");
+    lua_setfield(state, -2, "snappy");
     pushSpringAnimation(state, AnimationPresets::Bouncy);
     makeAnimationImmutable(state);
-    lua_setfield(state, -2, "Bouncy");
+    lua_setfield(state, -2, "bouncy");
     lua_pop(state, 1);
     setFunction(state, module, "vec2", protect<createVector>);
-    setFunction(state, module, "dynamicSize", protect<createDynamicSize>);
-    setFunction(state, module, "fontSize", protect<createFontSize>);
+    setFunction(state, module, "dynamic_size", protect<createDynamicSize>);
+    setFunction(state, module, "font_size", protect<createFontSize>);
     setFunction(state, module, "color", protect<createColor>);
-    setFunction(state, module, "noAnimation", protect<createNoAnimation>);
-    setFunction(state, module, "bezierAnimation", protect<createBezierAnimation>);
-    setFunction(state, module, "springAnimation", protect<createSpringAnimation>);
+    setFunction(state, module, "no_animation", protect<createNoAnimation>);
+    setFunction(state, module, "bezier_animation", protect<createBezierAnimation>);
+    setFunction(state, module, "spring_animation", protect<createSpringAnimation>);
 
     for (const auto& [name, value] : CONSTANTS)
         setInteger(state, module, name, value);

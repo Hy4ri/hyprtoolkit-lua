@@ -349,7 +349,7 @@ static int elementSetText(lua_State* state) {
     else if (const auto concrete = dynamicPointerCast<CTextboxElement>(element))
         concrete->setText(text);
     else
-        fail("setText is only available on Text and Textbox elements");
+        fail("set_text is only available on Text and Textbox elements");
     return 0;
 }
 
@@ -362,7 +362,7 @@ static int elementAnimateColor(lua_State* state) {
     else if (const auto concrete = dynamicPointerCast<CRectangleElement>(element))
         concrete->animateColor(value);
     else
-        fail("animateColor is only available on Text and Rectangle elements");
+        fail("animate_color is only available on Text and Rectangle elements");
     return 0;
 }
 
@@ -441,7 +441,7 @@ static int indexedElementSetCurrent(lua_State* state) {
     else if (const auto concrete = dynamicPointerCast<CComboboxElement>(element))
         concrete->setCurrent(value);
     else
-        fail("setCurrent is only available on Spinbox and Combobox elements");
+        fail("set_current is only available on Spinbox and Combobox elements");
     return 0;
 }
 
@@ -542,61 +542,61 @@ static int radioGroupOnSelected(lua_State* state) {
 
 static constexpr luaL_Reg ELEMENT_METHODS[] = {
     {"size", protect<elementSize>},
-    {"posFromParent", protect<elementPosFromParent>},
-    {"setPositionMode", protect<elementSetPositionMode>},
-    {"setPositionFlag", protect<elementSetPositionFlag>},
-    {"setAbsolutePosition", protect<elementSetAbsolutePosition>},
-    {"addChild", protect<elementAddChild>},
-    {"removeChild", protect<elementRemoveChild>},
-    {"clearChildren", protect<elementClearChildren>},
-    {"setMargin", protect<elementSetMargin>},
-    {"setGrouped", protect<elementSetGrouped>},
-    {"setReceivesMouse", protect<elementSetReceivesMouse>},
-    {"setMouseEnter", protect<elementSetMouseEnter>},
-    {"setMouseLeave", protect<elementSetMouseLeave>},
-    {"setMouseMove", protect<elementSetMouseMove>},
-    {"setMouseButton", protect<elementSetMouseButton>},
-    {"setMouseAxis", protect<elementSetMouseAxis>},
-    {"setReceivesTouch", protect<elementSetReceivesTouch>},
-    {"setTouchDown", protect<elementSetTouchCallback<&IElement::setTouchDown>>},
-    {"setTouchMotion", protect<elementSetTouchCallback<&IElement::setTouchMotion>>},
-    {"setTouchUp", protect<elementSetTouchCallback<&IElement::setTouchUp>>},
-    {"setTouchCancel", protect<elementSetTouchCallback<&IElement::setTouchCancel>>},
-    {"setTooltip", protect<elementSetTooltip>},
-    {"setRepositioned", protect<elementSetRepositioned>},
-    {"setGrow", protect<elementSetGrow>},
-    {"animateOpacity", protect<elementAnimateOpacity>},
-    {"animateGeometry", protect<elementAnimateGeometry>},
-    {"setOpacity", protect<elementSetOpacity>},
-    {"forceReposition", protect<elementForceReposition>},
+    {"pos_from_parent", protect<elementPosFromParent>},
+    {"set_position_mode", protect<elementSetPositionMode>},
+    {"set_position_flag", protect<elementSetPositionFlag>},
+    {"set_absolute_position", protect<elementSetAbsolutePosition>},
+    {"add_child", protect<elementAddChild>},
+    {"remove_child", protect<elementRemoveChild>},
+    {"clear_children", protect<elementClearChildren>},
+    {"set_margin", protect<elementSetMargin>},
+    {"set_grouped", protect<elementSetGrouped>},
+    {"set_receives_mouse", protect<elementSetReceivesMouse>},
+    {"set_mouse_enter", protect<elementSetMouseEnter>},
+    {"set_mouse_leave", protect<elementSetMouseLeave>},
+    {"set_mouse_move", protect<elementSetMouseMove>},
+    {"set_mouse_button", protect<elementSetMouseButton>},
+    {"set_mouse_axis", protect<elementSetMouseAxis>},
+    {"set_receives_touch", protect<elementSetReceivesTouch>},
+    {"set_touch_down", protect<elementSetTouchCallback<&IElement::setTouchDown>>},
+    {"set_touch_motion", protect<elementSetTouchCallback<&IElement::setTouchMotion>>},
+    {"set_touch_up", protect<elementSetTouchCallback<&IElement::setTouchUp>>},
+    {"set_touch_cancel", protect<elementSetTouchCallback<&IElement::setTouchCancel>>},
+    {"set_tooltip", protect<elementSetTooltip>},
+    {"set_repositioned", protect<elementSetRepositioned>},
+    {"set_grow", protect<elementSetGrow>},
+    {"animate_opacity", protect<elementAnimateOpacity>},
+    {"animate_geometry", protect<elementAnimateGeometry>},
+    {"set_opacity", protect<elementSetOpacity>},
+    {"force_reposition", protect<elementForceReposition>},
     {"rebuild", protect<elementRebuild>},
-    {"setText", protect<elementSetText>},
-    {"animateColor", protect<elementAnimateColor>},
-    {"animateBorderColor", protect<rectangleAnimateBorderColor>},
-    {"setLabel", protect<buttonSetLabel>},
-    {"setEnabled", protect<buttonSetEnabled>},
+    {"set_text", protect<elementSetText>},
+    {"animate_color", protect<elementAnimateColor>},
+    {"animate_border_color", protect<rectangleAnimateBorderColor>},
+    {"set_label", protect<buttonSetLabel>},
+    {"set_enabled", protect<buttonSetEnabled>},
     {"state", protect<checkboxState>},
-    {"setState", protect<checkboxSetState>},
+    {"set_state", protect<checkboxSetState>},
     {"value", protect<progressBarValue>},
-    {"setValue", protect<progressBarSetValue>},
-    {"getCurrentScroll", protect<scrollAreaGetCurrentScroll>},
-    {"setScroll", protect<scrollAreaSetScroll>},
+    {"set_value", protect<progressBarSetValue>},
+    {"get_current_scroll", protect<scrollAreaGetCurrentScroll>},
+    {"set_scroll", protect<scrollAreaSetScroll>},
     {"current", protect<indexedElementCurrent>},
-    {"setCurrent", protect<indexedElementSetCurrent>},
+    {"set_current", protect<indexedElementSetCurrent>},
     {"sliding", protect<sliderSliding>},
     {"focus", protect<textboxFocus>},
-    {"currentText", protect<textboxCurrentText>},
-    {"cursorPos", protect<textboxCursorPos>},
+    {"current_text", protect<textboxCurrentText>},
+    {"cursor_pos", protect<textboxCursorPos>},
     {"selection", protect<textboxSelection>},
-    {"setPassword", protect<textboxSetPassword>},
+    {"set_password", protect<textboxSetPassword>},
     {nullptr, nullptr},
 };
 
 static constexpr luaL_Reg RADIO_GROUP_METHODS[] = {
     {"add", protect<radioGroupAdd>},
     {"selected", protect<radioGroupSelected>},
-    {"setSelected", protect<radioGroupSetSelected>},
-    {"onSelected", protect<radioGroupOnSelected>},
+    {"set_selected", protect<radioGroupSetSelected>},
+    {"on_selected", protect<radioGroupOnSelected>},
     {nullptr, nullptr},
 };
 

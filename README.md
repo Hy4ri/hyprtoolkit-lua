@@ -33,32 +33,33 @@ local backend, err = ht.Backend.create()
 assert(backend, err)
 
 local window = assert(ht.WindowBuilder.begin()
-    :appTitle("Hyprtoolkit Lua")
-    :appClass("hyprtoolkit-lua-example")
-    :preferredSize(ht.vec2(420, 160))
+    :app_title("Hyprtoolkit Lua")
+    :app_class("hyprtoolkit-lua-example")
+    :preferred_size(ht.vec2(420, 160))
     :commence())
 
 local button = ht.ButtonBuilder.begin()
     :label("Close")
-    :onMainClick(function()
+    :on_main_click(function()
         window:close()
         backend:destroy()
     end)
     :commence()
 
-window:root():addChild(button)
+window:root():add_child(button)
 window:open()
-backend:enterLoop()
+backend:enter_loop()
 ```
 
 ## API overview
 
-Construct values with `vec2`, `dynamicSize`, `fontSize`, `color`,
-`noAnimation`, `bezierAnimation`, and `springAnimation`. Animation presets are
-available under `Animation.Slow`, `Medium`, `Fast`, `Snappy`, and `Bouncy`.
+Construct values with `vec2`, `dynamic_size`, `font_size`, `color`,
+`no_animation`, `bezier_animation`, and `spring_animation`. Animation presets
+are available under `Animation.slow`, `medium`, `fast`, `snappy`, and `bouncy`.
 
-The following builders use the same fluent option names as their Hyprtoolkit
-C++ counterparts:
+Functions, methods, and fields are named in `snake_case`. The following builders
+use the fluent option names of their Hyprtoolkit C++ counterparts, e.g.
+`fontSize` becomes `font_size`:
 
 - `TextBuilder`, `RectangleBuilder`, `CheckboxBuilder`, `ProgressBarBuilder`;
 - `ScrollAreaBuilder`, `SpinboxBuilder`, `SliderBuilder`, `ComboboxBuilder`;
@@ -67,15 +68,15 @@ C++ counterparts:
 
 Call `:commence()` to obtain an element or window. Elements expose the common
 layout, input, animation, child-management, and rebuild methods. Concrete
-element operations such as `setText`, `setState`, `setValue`, `setScroll`,
-`setCurrent`, and `focus` validate the element type at runtime.
+element operations such as `set_text`, `set_state`, `set_value`, `set_scroll`,
+`set_current`, and `focus` validate the element type at runtime.
 
 Other entry points include:
 
 - `Backend.create()`, timers, idles, file-descriptor callbacks, logging,
   outputs, system icons, palettes, and session locking;
-- `Palette.empty()` with `color`, `setColor`, `var`, and `setVar`;
-- `RadioGroup.create()`; passing `nil` to `setSelected` clears the selection;
+- `Palette.empty()` with `color`, `set_color`, `var`, and `set_var`;
+- `RadioGroup.create()`; passing `nil` to `set_selected` clears the selection;
 - connection objects returned by signals, with `connected()` and
   `disconnect()`.
 
