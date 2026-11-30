@@ -622,7 +622,6 @@ static constexpr luaL_Reg BACKEND_METHODS[] = {
     {"getPalette", protect<backendGetPalette>},
     {"getOutputs", protect<backendGetOutputs>},
     {"acquireSessionLock", protect<backendAcquireSessionLock>},
-    {"aquireSessionLock", protect<backendAcquireSessionLock>},
     {"currentModifiers", protect<backendCurrentModifiers>},
     {"onOutputAdded", protect<backendOnOutputAdded>},
     {nullptr, nullptr},

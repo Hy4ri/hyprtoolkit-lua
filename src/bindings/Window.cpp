@@ -314,7 +314,6 @@ static constexpr luaL_Reg WINDOW_BUILDER_METHODS[] = {
     {"resizable", protect<setResizable>},
     {"autosize", protect<setAutosize>},
     {"preferredOutput", protect<setPreferredOutput>},
-    {"prefferedOutput", protect<setPreferredOutput>},
     {"marginTopLeft", protect<setMarginTopLeft>},
     {"marginBottomRight", protect<setMarginBottomRight>},
     {"layer", protect<setLayer>},
