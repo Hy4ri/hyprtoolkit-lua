@@ -232,7 +232,7 @@ void Hyprtoolkit::Lua::pushKeyboardEvent(lua_State* state, const Input::SKeyboar
     lua_pushboolean(state, event.down);
     lua_setfield(state, -2, "down");
     lua_pushboolean(state, event.repeat);
-    lua_setfield(state, -2, "repeat");
+    lua_setfield(state, -2, "repeating");
     lua_pushlstring(state, event.utf8.data(), event.utf8.size());
     lua_setfield(state, -2, "utf8");
     pushIntegerField(state, "modmask", event.modMask);
@@ -242,7 +242,7 @@ void Hyprtoolkit::Lua::pushTouchEvent(lua_State* state, const Input::STouchEvent
     lua_createtable(state, 0, 3);
     pushIntegerField(state, "id", event.id);
     pushVector(state, event.local);
-    lua_setfield(state, -2, "local");
+    lua_setfield(state, -2, "pos");
     pushIntegerField(state, "time_ms", event.timeMs);
 }
 

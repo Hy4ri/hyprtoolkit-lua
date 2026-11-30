@@ -444,6 +444,19 @@ static void backendModifiers() {
     run(lua.state(), "assert(backend:current_modifiers() == hyprtoolkit.HT_MODIFIER_CTRL_SHIFT)");
 }
 
+static void inputEvents() {
+    CLuaState lua;
+    lua.openLibs();
+
+    pushKeyboardEvent(lua.state(), {.xkbKeysym = 97, .down = true, .repeat = true, .utf8 = "a", .modMask = Input::HT_MODIFIER_CTRL});
+    lua_setglobal(lua.state(), "key");
+    run(lua.state(), "assert(key.xkb_keysym == 97 and key.down and key.repeating and key.utf8 == 'a' and key.modmask == 4)");
+
+    pushTouchEvent(lua.state(), {.id = 2, .local = {3, 4}, .timeMs = 5});
+    lua_setglobal(lua.state(), "touch");
+    run(lua.state(), "assert(touch.id == 2 and touch.pos.x == 3 and touch.pos.y == 4 and touch.time_ms == 5)");
+}
+
 static void elementExchange() {
     CLuaState lua;
     lua.openLibs();
@@ -505,6 +518,7 @@ int main() {
         expiredHostBackend();
         ownedBackendRemainsOwned();
         backendModifiers();
+        inputEvents();
         elementExchange();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
