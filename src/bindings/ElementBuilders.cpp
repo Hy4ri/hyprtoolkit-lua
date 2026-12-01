@@ -177,11 +177,11 @@ static int setAlpha(lua_State* state) {
 }
 
 static int setFontSize(lua_State* state) {
-    return applyTo<CTextBuilder, CButtonBuilder>(state, "fontSize", [&](auto& builder) { builder->fontSize(fontSize(state, 2)); });
+    return applyTo<CTextBuilder, CButtonBuilder>(state, "font_size", [&](auto& builder) { builder->fontSize(fontSize(state, 2)); });
 }
 
 static int setFontFamily(lua_State* state) {
-    return applyTo<CTextBuilder, CButtonBuilder>(state, "fontFamily", [&](auto& builder) { builder->fontFamily(string(state, 2)); });
+    return applyTo<CTextBuilder, CButtonBuilder>(state, "font_family", [&](auto& builder) { builder->fontFamily(string(state, 2)); });
 }
 
 static int setTextAlign(lua_State* state) {
@@ -193,7 +193,7 @@ static int setText(lua_State* state) {
 }
 
 static int setClampSize(lua_State* state) {
-    return applyTo<CTextBuilder>(state, "clampSize", [&](auto& builder) { builder->clampSize(vector(state, 2)); });
+    return applyTo<CTextBuilder>(state, "clamp_size", [&](auto& builder) { builder->clampSize(vector(state, 2)); });
 }
 
 static int setTextCallback(lua_State* state) {
@@ -211,7 +211,7 @@ static int setTextCallback(lua_State* state) {
 }
 
 static int setNoEllipsize(lua_State* state) {
-    return applyTo<CTextBuilder>(state, "noEllipsize", [&](auto& builder) { builder->noEllipsize(boolean(state, 2)); });
+    return applyTo<CTextBuilder>(state, "no_ellipsize", [&](auto& builder) { builder->noEllipsize(boolean(state, 2)); });
 }
 
 static int setAsync(lua_State* state) {
@@ -223,23 +223,23 @@ static int setInteractable(lua_State* state) {
 }
 
 static int setBorderColor(lua_State* state) {
-    return applyTo<CRectangleBuilder>(state, "borderColor", [&](auto& builder) { builder->borderColor(colorFunction(state, 2)); });
+    return applyTo<CRectangleBuilder>(state, "border_color", [&](auto& builder) { builder->borderColor(colorFunction(state, 2)); });
 }
 
 static int setBorderGradient(lua_State* state) {
-    return applyTo<CRectangleBuilder>(state, "borderGradient", [&](auto& builder) { builder->borderGradient(gradientFunction(state, 2)); });
+    return applyTo<CRectangleBuilder>(state, "border_gradient", [&](auto& builder) { builder->borderGradient(gradientFunction(state, 2)); });
 }
 
 static int setRounding(lua_State* state) {
-    return applyTo<CRectangleBuilder, CImageBuilder>(state, "rounding", [&](auto& builder) { builder->rounding(intNumber(state, 2)); });
+    return applyTo<CRectangleBuilder, CImageBuilder>(state, "rounding", [&](auto& builder) { builder->rounding(cornerRadii(state, 2)); });
 }
 
 static int setBorderThickness(lua_State* state) {
-    return applyTo<CRectangleBuilder>(state, "borderThickness", [&](auto& builder) { builder->borderThickness(intNumber(state, 2)); });
+    return applyTo<CRectangleBuilder>(state, "border_thickness", [&](auto& builder) { builder->borderThickness(intNumber(state, 2)); });
 }
 
 static int setOnToggled(lua_State* state) {
-    return applyTo<CCheckboxBuilder>(state, "onToggled", [&](auto& builder) {
+    return applyTo<CCheckboxBuilder>(state, "on_toggled", [&](auto& builder) {
         const auto                                      luaCallback = callback(state, 2, true);
         std::function<void(SP<CCheckboxElement>, bool)> function;
         if (luaCallback)
@@ -271,19 +271,19 @@ static int setIndeterminate(lua_State* state) {
 }
 
 static int setScrollX(lua_State* state) {
-    return applyTo<CScrollAreaBuilder>(state, "scrollX", [&](auto& builder) { builder->scrollX(boolean(state, 2)); });
+    return applyTo<CScrollAreaBuilder>(state, "scroll_x", [&](auto& builder) { builder->scrollX(boolean(state, 2)); });
 }
 
 static int setScrollY(lua_State* state) {
-    return applyTo<CScrollAreaBuilder>(state, "scrollY", [&](auto& builder) { builder->scrollY(boolean(state, 2)); });
+    return applyTo<CScrollAreaBuilder>(state, "scroll_y", [&](auto& builder) { builder->scrollY(boolean(state, 2)); });
 }
 
 static int setBlockUserScroll(lua_State* state) {
-    return applyTo<CScrollAreaBuilder>(state, "blockUserScroll", [&](auto& builder) { builder->blockUserScroll(boolean(state, 2)); });
+    return applyTo<CScrollAreaBuilder>(state, "block_user_scroll", [&](auto& builder) { builder->blockUserScroll(boolean(state, 2)); });
 }
 
 static int setShowScrollbar(lua_State* state) {
-    return applyTo<CScrollAreaBuilder>(state, "showScrollbar", [&](auto& builder) { builder->showScrollbar(boolean(state, 2)); });
+    return applyTo<CScrollAreaBuilder>(state, "show_scrollbar", [&](auto& builder) { builder->showScrollbar(boolean(state, 2)); });
 }
 
 static int setLabel(lua_State* state) {
@@ -295,7 +295,7 @@ static int setItems(lua_State* state) {
 }
 
 static int setCurrentItem(lua_State* state) {
-    return applyTo<CSpinboxBuilder, CComboboxBuilder>(state, "currentItem", [&](auto& builder) { builder->currentItem(itemIndex(state, 2)); });
+    return applyTo<CSpinboxBuilder, CComboboxBuilder>(state, "current_item", [&](auto& builder) { builder->currentItem(itemIndex(state, 2)); });
 }
 
 static int setOnChanged(lua_State* state) {
@@ -319,7 +319,7 @@ static int setOnChanged(lua_State* state) {
     } else if (const auto combobox = std::get_if<SP<CComboboxBuilder>>(&builder))
         (*combobox)->onChanged(indexedElementCallback<CComboboxElement>(state, 2));
     else
-        invalidMethod(builder, "onChanged");
+        invalidMethod(builder, "on_changed");
 
     lua_pushvalue(state, 1);
     return 1;
@@ -342,15 +342,15 @@ static int setSliderValue(lua_State* state) {
 }
 
 static int setSnapInt(lua_State* state) {
-    return applyTo<CSliderBuilder>(state, "snapInt", [&](auto& builder) { builder->snapInt(boolean(state, 2)); });
+    return applyTo<CSliderBuilder>(state, "snap_int", [&](auto& builder) { builder->snapInt(boolean(state, 2)); });
 }
 
 static int setNoBorder(lua_State* state) {
-    return applyTo<CButtonBuilder>(state, "noBorder", [&](auto& builder) { builder->noBorder(boolean(state, 2)); });
+    return applyTo<CButtonBuilder>(state, "no_border", [&](auto& builder) { builder->noBorder(boolean(state, 2)); });
 }
 
 static int setNoBg(lua_State* state) {
-    return applyTo<CButtonBuilder>(state, "noBg", [&](auto& builder) { builder->noBg(boolean(state, 2)); });
+    return applyTo<CButtonBuilder>(state, "no_bg", [&](auto& builder) { builder->noBg(boolean(state, 2)); });
 }
 
 static int setAccent(lua_State* state) {
@@ -366,15 +366,15 @@ static int setEnabled(lua_State* state) {
 }
 
 static int setAlignText(lua_State* state) {
-    return applyTo<CButtonBuilder>(state, "alignText", [&](auto& builder) { builder->alignText(fontAlignment(state, 2)); });
+    return applyTo<CButtonBuilder>(state, "align_text", [&](auto& builder) { builder->alignText(fontAlignment(state, 2)); });
 }
 
 static int setOnMainClick(lua_State* state) {
-    return applyTo<CButtonBuilder>(state, "onMainClick", [&](auto& builder) { builder->onMainClick(elementCallback<CButtonElement>(state, 2)); });
+    return applyTo<CButtonBuilder>(state, "on_main_click", [&](auto& builder) { builder->onMainClick(elementCallback<CButtonElement>(state, 2)); });
 }
 
 static int setOnRightClick(lua_State* state) {
-    return applyTo<CButtonBuilder>(state, "onRightClick", [&](auto& builder) { builder->onRightClick(elementCallback<CButtonElement>(state, 2)); });
+    return applyTo<CButtonBuilder>(state, "on_right_click", [&](auto& builder) { builder->onRightClick(elementCallback<CButtonElement>(state, 2)); });
 }
 
 static int setPlaceholder(lua_State* state) {
@@ -382,11 +382,11 @@ static int setPlaceholder(lua_State* state) {
 }
 
 static int setDefaultText(lua_State* state) {
-    return applyTo<CTextboxBuilder>(state, "defaultText", [&](auto& builder) { builder->defaultText(string(state, 2)); });
+    return applyTo<CTextboxBuilder>(state, "default_text", [&](auto& builder) { builder->defaultText(string(state, 2)); });
 }
 
 static int setOnTextEdited(lua_State* state) {
-    return applyTo<CTextboxBuilder>(state, "onTextEdited", [&](auto& builder) {
+    return applyTo<CTextboxBuilder>(state, "on_text_edited", [&](auto& builder) {
         const auto                                                   luaCallback = callback(state, 2, true);
         std::function<void(SP<CTextboxElement>, const std::string&)> function;
         if (luaCallback)
@@ -410,7 +410,7 @@ static int setPassword(lua_State* state) {
 }
 
 static int setEyeIcon(lua_State* state) {
-    return applyTo<CTextboxBuilder>(state, "eyeIcon", [&](auto& builder) { builder->eyeIcon(boolean(state, 2)); });
+    return applyTo<CTextboxBuilder>(state, "eye_icon", [&](auto& builder) { builder->eyeIcon(boolean(state, 2)); });
 }
 
 static int setGap(lua_State* state) {
@@ -433,7 +433,7 @@ static int setImageData(lua_State* state) {
 }
 
 static int setFitMode(lua_State* state) {
-    return applyTo<CImageBuilder>(state, "fitMode", [&](auto& builder) { builder->fitMode(imageFitMode(state, 2)); });
+    return applyTo<CImageBuilder>(state, "fit_mode", [&](auto& builder) { builder->fitMode(imageFitMode(state, 2)); });
 }
 
 static int setSync(lua_State* state) {
@@ -467,56 +467,56 @@ static constexpr luaL_Reg BUILDER_METHODS[] = {
     {"size", protect<setSize>},
     {"color", protect<setColor>},
     {"a", protect<setAlpha>},
-    {"fontSize", protect<setFontSize>},
-    {"fontFamily", protect<setFontFamily>},
+    {"font_size", protect<setFontSize>},
+    {"font_family", protect<setFontFamily>},
     {"align", protect<setTextAlign>},
     {"text", protect<setText>},
-    {"clampSize", protect<setClampSize>},
+    {"clamp_size", protect<setClampSize>},
     {"callback", protect<setTextCallback>},
-    {"noEllipsize", protect<setNoEllipsize>},
+    {"no_ellipsize", protect<setNoEllipsize>},
     {"async", protect<setAsync>},
     {"interactable", protect<setInteractable>},
-    {"borderColor", protect<setBorderColor>},
-    {"borderGradient", protect<setBorderGradient>},
+    {"border_color", protect<setBorderColor>},
+    {"border_gradient", protect<setBorderGradient>},
     {"rounding", protect<setRounding>},
-    {"borderThickness", protect<setBorderThickness>},
-    {"onToggled", protect<setOnToggled>},
+    {"border_thickness", protect<setBorderThickness>},
+    {"on_toggled", protect<setOnToggled>},
     {"toggled", protect<setToggled>},
     {"style", protect<setCheckboxStyle>},
     {"value", protect<setProgressValue>},
     {"indeterminate", protect<setIndeterminate>},
-    {"scrollX", protect<setScrollX>},
-    {"scrollY", protect<setScrollY>},
-    {"blockUserScroll", protect<setBlockUserScroll>},
-    {"showScrollbar", protect<setShowScrollbar>},
+    {"scroll_x", protect<setScrollX>},
+    {"scroll_y", protect<setScrollY>},
+    {"block_user_scroll", protect<setBlockUserScroll>},
+    {"show_scrollbar", protect<setShowScrollbar>},
     {"label", protect<setLabel>},
     {"items", protect<setItems>},
-    {"currentItem", protect<setCurrentItem>},
-    {"onChanged", protect<setOnChanged>},
+    {"current_item", protect<setCurrentItem>},
+    {"on_changed", protect<setOnChanged>},
     {"fill", protect<setFill>},
     {"min", protect<setSliderMin>},
     {"max", protect<setSliderMax>},
     {"val", protect<setSliderValue>},
-    {"snapInt", protect<setSnapInt>},
-    {"noBorder", protect<setNoBorder>},
-    {"noBg", protect<setNoBg>},
+    {"snap_int", protect<setSnapInt>},
+    {"no_border", protect<setNoBorder>},
+    {"no_bg", protect<setNoBg>},
     {"accent", protect<setAccent>},
     {"ellipsize", protect<setEllipsize>},
     {"enabled", protect<setEnabled>},
-    {"alignText", protect<setAlignText>},
-    {"onMainClick", protect<setOnMainClick>},
-    {"onRightClick", protect<setOnRightClick>},
+    {"align_text", protect<setAlignText>},
+    {"on_main_click", protect<setOnMainClick>},
+    {"on_right_click", protect<setOnRightClick>},
     {"placeholder", protect<setPlaceholder>},
-    {"defaultText", protect<setDefaultText>},
-    {"onTextEdited", protect<setOnTextEdited>},
+    {"default_text", protect<setDefaultText>},
+    {"on_text_edited", protect<setOnTextEdited>},
     {"multiline", protect<setMultiline>},
     {"password", protect<setPassword>},
-    {"eyeIcon", protect<setEyeIcon>},
+    {"eye_icon", protect<setEyeIcon>},
     {"gap", protect<setGap>},
     {"path", protect<setImagePath>},
     {"icon", protect<setImageIcon>},
     {"data", protect<setImageData>},
-    {"fitMode", protect<setFitMode>},
+    {"fit_mode", protect<setFitMode>},
     {"sync", protect<setSync>},
     {"thick", protect<setLineThickness>},
     {"points", protect<setLinePoints>},

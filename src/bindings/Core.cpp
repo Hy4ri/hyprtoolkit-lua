@@ -295,6 +295,12 @@ static int backendAcquireSessionLock(lua_State* state) {
     return 1;
 }
 
+static int backendCurrentModifiers(lua_State* state) {
+    expectArguments(state, 1, 1);
+    lua_pushinteger(state, sc<lua_Integer>(backendObject(state)->currentModifiers()));
+    return 1;
+}
+
 static int backendOnOutputAdded(lua_State* state) {
     expectArguments(state, 2, 2);
     const auto backend = backendObject(state);
@@ -434,15 +440,15 @@ static int paletteColor(lua_State* state) {
         pushPaletteColor(state, palette, ePaletteColor::TEXT);
     else if (name == "base")
         pushPaletteColor(state, palette, ePaletteColor::BASE);
-    else if (name == "alternateBase")
+    else if (name == "alternate_base")
         pushPaletteColor(state, palette, ePaletteColor::ALTERNATE_BASE);
-    else if (name == "brightText")
+    else if (name == "bright_text")
         pushPaletteColor(state, palette, ePaletteColor::BRIGHT_TEXT);
-    else if (name == "linkText")
+    else if (name == "link_text")
         pushPaletteColor(state, palette, ePaletteColor::LINK_TEXT);
     else if (name == "accent")
         pushPaletteColor(state, palette, ePaletteColor::ACCENT);
-    else if (name == "accentSecondary")
+    else if (name == "accent_secondary")
         pushPaletteColor(state, palette, ePaletteColor::ACCENT_SECONDARY);
     else
         fail("unknown palette color '" + name + "'");
@@ -460,15 +466,15 @@ static int paletteSetColor(lua_State* state) {
         palette->m_colors.text = value;
     else if (name == "base")
         palette->m_colors.base = value;
-    else if (name == "alternateBase")
+    else if (name == "alternate_base")
         palette->m_colors.alternateBase = value;
-    else if (name == "brightText")
+    else if (name == "bright_text")
         palette->m_colors.brightText = value;
-    else if (name == "linkText")
+    else if (name == "link_text")
         palette->m_colors.linkText = value;
     else if (name == "accent")
         palette->m_colors.accent = value;
-    else if (name == "accentSecondary")
+    else if (name == "accent_secondary")
         palette->m_colors.accentSecondary = value;
     else
         fail("unknown palette color '" + name + "'");
@@ -514,25 +520,25 @@ static int paletteVar(lua_State* state) {
     expectArguments(state, 2, 2);
     const auto palette = sharedObject<CPalette>(state, 1, MT_PALETTE);
     const auto name    = string(state, 2);
-    if (name == "h1Size")
+    if (name == "h1_size")
         pushPaletteVar(state, palette, ePaletteVar::H1_SIZE);
-    else if (name == "h2Size")
+    else if (name == "h2_size")
         pushPaletteVar(state, palette, ePaletteVar::H2_SIZE);
-    else if (name == "h3Size")
+    else if (name == "h3_size")
         pushPaletteVar(state, palette, ePaletteVar::H3_SIZE);
-    else if (name == "fontSize")
+    else if (name == "font_size")
         pushPaletteVar(state, palette, ePaletteVar::FONT_SIZE);
-    else if (name == "smallFontSize")
+    else if (name == "small_font_size")
         pushPaletteVar(state, palette, ePaletteVar::SMALL_FONT_SIZE);
-    else if (name == "iconTheme")
+    else if (name == "icon_theme")
         pushPaletteVar(state, palette, ePaletteVar::ICON_THEME);
-    else if (name == "bigRounding")
+    else if (name == "big_rounding")
         pushPaletteVar(state, palette, ePaletteVar::BIG_ROUNDING);
-    else if (name == "smallRounding")
+    else if (name == "small_rounding")
         pushPaletteVar(state, palette, ePaletteVar::SMALL_ROUNDING);
-    else if (name == "fontFamily")
+    else if (name == "font_family")
         pushPaletteVar(state, palette, ePaletteVar::FONT_FAMILY);
-    else if (name == "fontFamilyMonospace")
+    else if (name == "font_family_monospace")
         pushPaletteVar(state, palette, ePaletteVar::FONT_FAMILY_MONOSPACE);
     else
         fail("unknown palette variable '" + name + "'");
@@ -543,25 +549,25 @@ static int paletteSetVar(lua_State* state) {
     expectArguments(state, 3, 3);
     const auto palette = sharedObject<CPalette>(state, 1, MT_PALETTE);
     const auto name    = string(state, 2);
-    if (name == "h1Size")
+    if (name == "h1_size")
         palette->m_vars.h1Size = checkedInt(state, 3);
-    else if (name == "h2Size")
+    else if (name == "h2_size")
         palette->m_vars.h2Size = checkedInt(state, 3);
-    else if (name == "h3Size")
+    else if (name == "h3_size")
         palette->m_vars.h3Size = checkedInt(state, 3);
-    else if (name == "fontSize")
+    else if (name == "font_size")
         palette->m_vars.fontSize = checkedInt(state, 3);
-    else if (name == "smallFontSize")
+    else if (name == "small_font_size")
         palette->m_vars.smallFontSize = checkedInt(state, 3);
-    else if (name == "iconTheme")
+    else if (name == "icon_theme")
         palette->m_vars.iconTheme = string(state, 3);
-    else if (name == "bigRounding")
+    else if (name == "big_rounding")
         palette->m_vars.bigRounding = checkedInt(state, 3);
-    else if (name == "smallRounding")
+    else if (name == "small_rounding")
         palette->m_vars.smallRounding = checkedInt(state, 3);
-    else if (name == "fontFamily")
+    else if (name == "font_family")
         palette->m_vars.fontFamily = string(state, 3);
-    else if (name == "fontFamilyMonospace")
+    else if (name == "font_family_monospace")
         palette->m_vars.fontFamilyMonospace = string(state, 3);
     else
         fail("unknown palette variable '" + name + "'");
@@ -619,18 +625,18 @@ static int finalizeBackend(lua_State* state) noexcept {
 
 static constexpr luaL_Reg BACKEND_METHODS[] = {
     {"destroy", protect<backendDestroy>},
-    {"enterLoop", protect<backendEnterLoop>},
-    {"setLogFn", protect<backendSetLogFn>},
-    {"addFd", protect<backendAddFd>},
-    {"removeFd", protect<backendRemoveFd>},
-    {"addTimer", protect<backendAddTimer>},
-    {"addIdle", protect<backendAddIdle>},
-    {"systemIcons", protect<backendSystemIcons>},
-    {"getPalette", protect<backendGetPalette>},
-    {"getOutputs", protect<backendGetOutputs>},
-    {"acquireSessionLock", protect<backendAcquireSessionLock>},
-    {"aquireSessionLock", protect<backendAcquireSessionLock>},
-    {"onOutputAdded", protect<backendOnOutputAdded>},
+    {"enter_loop", protect<backendEnterLoop>},
+    {"set_log_fn", protect<backendSetLogFn>},
+    {"add_fd", protect<backendAddFd>},
+    {"remove_fd", protect<backendRemoveFd>},
+    {"add_timer", protect<backendAddTimer>},
+    {"add_idle", protect<backendAddIdle>},
+    {"system_icons", protect<backendSystemIcons>},
+    {"get_palette", protect<backendGetPalette>},
+    {"get_outputs", protect<backendGetOutputs>},
+    {"acquire_session_lock", protect<backendAcquireSessionLock>},
+    {"current_modifiers", protect<backendCurrentModifiers>},
+    {"on_output_added", protect<backendOnOutputAdded>},
     {nullptr, nullptr},
 };
 
@@ -638,9 +644,9 @@ static constexpr luaL_Reg TIMER_METHODS[] = {
     {"cancel", protect<timerCancel>},
     {"cancelled", protect<timerCancelled>},
     {"passed", protect<timerPassed>},
-    {"canForceUpdate", protect<timerCanForceUpdate>},
-    {"updateTimeout", protect<timerUpdateTimeout>},
-    {"leftMs", protect<timerLeftMs>},
+    {"can_force_update", protect<timerCanForceUpdate>},
+    {"update_timeout", protect<timerUpdateTimeout>},
+    {"left_ms", protect<timerLeftMs>},
     {nullptr, nullptr},
 };
 
@@ -650,12 +656,12 @@ static constexpr luaL_Reg OUTPUT_METHODS[] = {
     {"desc", protect<outputDesc>},
     {"description", protect<outputDesc>},
     {"fps", protect<outputFps>},
-    {"onRemoved", protect<outputOnRemoved>},
+    {"on_removed", protect<outputOnRemoved>},
     {nullptr, nullptr},
 };
 
 static constexpr luaL_Reg ICON_FACTORY_METHODS[] = {
-    {"lookupIcon", protect<iconFactoryLookupIcon>},
+    {"lookup_icon", protect<iconFactoryLookupIcon>},
     {nullptr, nullptr},
 };
 
@@ -667,33 +673,33 @@ static constexpr luaL_Reg ICON_METHODS[] = {
 
 static constexpr luaL_Reg PALETTE_METHODS[] = {
     {"color", protect<paletteColor>},
-    {"setColor", protect<paletteSetColor>},
+    {"set_color", protect<paletteSetColor>},
     {"var", protect<paletteVar>},
-    {"setVar", protect<paletteSetVar>},
+    {"set_var", protect<paletteSetVar>},
     {"background", protect<paletteNamedColor<ePaletteColor::BACKGROUND>>},
     {"text", protect<paletteNamedColor<ePaletteColor::TEXT>>},
     {"base", protect<paletteNamedColor<ePaletteColor::BASE>>},
-    {"alternateBase", protect<paletteNamedColor<ePaletteColor::ALTERNATE_BASE>>},
-    {"brightText", protect<paletteNamedColor<ePaletteColor::BRIGHT_TEXT>>},
-    {"linkText", protect<paletteNamedColor<ePaletteColor::LINK_TEXT>>},
+    {"alternate_base", protect<paletteNamedColor<ePaletteColor::ALTERNATE_BASE>>},
+    {"bright_text", protect<paletteNamedColor<ePaletteColor::BRIGHT_TEXT>>},
+    {"link_text", protect<paletteNamedColor<ePaletteColor::LINK_TEXT>>},
     {"accent", protect<paletteNamedColor<ePaletteColor::ACCENT>>},
-    {"accentSecondary", protect<paletteNamedColor<ePaletteColor::ACCENT_SECONDARY>>},
-    {"h1Size", protect<paletteNamedVar<ePaletteVar::H1_SIZE>>},
-    {"h2Size", protect<paletteNamedVar<ePaletteVar::H2_SIZE>>},
-    {"h3Size", protect<paletteNamedVar<ePaletteVar::H3_SIZE>>},
-    {"fontSize", protect<paletteNamedVar<ePaletteVar::FONT_SIZE>>},
-    {"smallFontSize", protect<paletteNamedVar<ePaletteVar::SMALL_FONT_SIZE>>},
-    {"iconTheme", protect<paletteNamedVar<ePaletteVar::ICON_THEME>>},
-    {"bigRounding", protect<paletteNamedVar<ePaletteVar::BIG_ROUNDING>>},
-    {"smallRounding", protect<paletteNamedVar<ePaletteVar::SMALL_ROUNDING>>},
-    {"fontFamily", protect<paletteNamedVar<ePaletteVar::FONT_FAMILY>>},
-    {"fontFamilyMonospace", protect<paletteNamedVar<ePaletteVar::FONT_FAMILY_MONOSPACE>>},
+    {"accent_secondary", protect<paletteNamedColor<ePaletteColor::ACCENT_SECONDARY>>},
+    {"h1_size", protect<paletteNamedVar<ePaletteVar::H1_SIZE>>},
+    {"h2_size", protect<paletteNamedVar<ePaletteVar::H2_SIZE>>},
+    {"h3_size", protect<paletteNamedVar<ePaletteVar::H3_SIZE>>},
+    {"font_size", protect<paletteNamedVar<ePaletteVar::FONT_SIZE>>},
+    {"small_font_size", protect<paletteNamedVar<ePaletteVar::SMALL_FONT_SIZE>>},
+    {"icon_theme", protect<paletteNamedVar<ePaletteVar::ICON_THEME>>},
+    {"big_rounding", protect<paletteNamedVar<ePaletteVar::BIG_ROUNDING>>},
+    {"small_rounding", protect<paletteNamedVar<ePaletteVar::SMALL_ROUNDING>>},
+    {"font_family", protect<paletteNamedVar<ePaletteVar::FONT_FAMILY>>},
+    {"font_family_monospace", protect<paletteNamedVar<ePaletteVar::FONT_FAMILY_MONOSPACE>>},
     {nullptr, nullptr},
 };
 
 static constexpr luaL_Reg SESSION_LOCK_METHODS[] = {
     {"unlock", protect<sessionLockUnlock>},
-    {"onFinished", protect<sessionLockOnFinished>},
+    {"on_finished", protect<sessionLockOnFinished>},
     {nullptr, nullptr},
 };
 
