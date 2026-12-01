@@ -47,6 +47,11 @@ class CTestBackend : public IBackend {
     std::expected<SP<ISessionLockState>, eSessionLockError> aquireSessionLock() override {
         return std::unexpected(LOCK_ERROR_PLATFORM_UNINITIALIZED);
     }
+    uint32_t currentModifiers() override {
+        return m_modifiers;
+    }
+
+    uint32_t m_modifiers = 0;
 
   private:
     int& m_destroyed;
@@ -422,6 +427,53 @@ static void ownedBackendRemainsOwned() {
     check(destroyed == 1, "standalone backend GC still destroys its backend");
 }
 
+static void backendModifiers() {
+    int        destroyed = 0;
+    const auto backend   = makeShared<CTestBackend>(destroyed);
+    backend->m_modifiers = Input::HT_MODIFIER_CTRL | Input::HT_MODIFIER_SHIFT;
+
+    CLuaState lua;
+    lua.openLibs();
+    registerAllBindings(lua.state());
+    const auto ctx     = context(lua.state());
+    ctx->backendMode   = eBackendMode::OWNED;
+    ctx->backendActive = true;
+    pushObject(lua.state(), SBackend{.backend = backend, .context = ctx}, MT_BACKEND);
+    lua_setglobal(lua.state(), "backend");
+
+    run(lua.state(), "assert(backend:current_modifiers() == hyprtoolkit.HT_MODIFIER_CTRL_SHIFT)");
+}
+
+static void inputEvents() {
+    CLuaState lua;
+    lua.openLibs();
+
+    pushKeyboardEvent(lua.state(), {.xkbKeysym = 97, .down = true, .repeat = true, .utf8 = "a", .modMask = Input::HT_MODIFIER_CTRL});
+    lua_setglobal(lua.state(), "key");
+    run(lua.state(), "assert(key.xkb_keysym == 97 and key.down and key.repeating and key.utf8 == 'a' and key.modmask == 4)");
+
+    pushTouchEvent(lua.state(), {.id = 2, .local = {3, 4}, .timeMs = 5});
+    lua_setglobal(lua.state(), "touch");
+    run(lua.state(), "assert(touch.id == 2 and touch.pos.x == 3 and touch.pos.y == 4 and touch.time_ms == 5)");
+}
+
+static void cornerRadiiParsing() {
+    CLuaState  lua;
+
+    const auto parse = [&lua](const char* code) {
+        run(lua.state(), code);
+        const auto result = cornerRadii(lua.state(), -1);
+        check(lua_gettop(lua.state()) == 1, "corner radii preserve the stack");
+        lua_pop(lua.state(), 1);
+        return result;
+    };
+
+    check(parse("return 4") == SCornerRadii{4, 4, 4, 4}, "integer sets every corner");
+    check(parse("return { top_left = 1, top_right = 2, bottom_right = 3, bottom_left = 4 }") == SCornerRadii{1, 2, 3, 4}, "named fields set their corner");
+    check(parse("return { bottom_right = 3 }") == SCornerRadii{.bottomRight = 3}, "missing corners are square");
+    check(parse("return {}") == SCornerRadii{}, "empty table is square");
+}
+
 static void elementExchange() {
     CLuaState lua;
     lua.openLibs();
@@ -506,6 +558,9 @@ int main() {
         reservedHostBackend();
         expiredHostBackend();
         ownedBackendRemainsOwned();
+        backendModifiers();
+        inputEvents();
+        cornerRadiiParsing();
         elementExchange();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
